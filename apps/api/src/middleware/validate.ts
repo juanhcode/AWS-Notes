@@ -42,7 +42,13 @@ export function validate(schema: ZodType, source: ValidationSource = 'body') {
       return;
     }
 
-    req[source] = result.data;
+    // Para 'body' y 'params', podemos asignar directamente.
+    // Para 'query', necesitamos usar Object.assign porque es de solo lectura
+    if (source === 'query') {
+      Object.assign(req.query, result.data);
+    } else {
+      (req as any)[source] = result.data;
+    }
     next();
   };
 }

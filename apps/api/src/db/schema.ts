@@ -1,5 +1,5 @@
 // apps/api/src/db/schema.ts
-import { sql } from 'drizzle-orm';
+import { sql, relations } from 'drizzle-orm';
 import {
   pgTable, uuid, text, boolean, timestamp,
   index, uniqueIndex, primaryKey, customType,
@@ -70,3 +70,23 @@ export const noteTags = pgTable('note_tags', {
   primaryKey({ columns: [t.noteId, t.tagId] }),
   index('note_tags_tag_idx').on(t.tagId),
 ]);
+
+// Relations for Drizzle query API
+export const notesRelations = relations(notes, ({ many }) => ({
+  noteTags: many(noteTags),
+}));
+
+export const tagsRelations = relations(tags, ({ many }) => ({
+  noteTags: many(noteTags),
+}));
+
+export const noteTagsRelations = relations(noteTags, ({ one }) => ({
+  note: one(notes, {
+    fields: [noteTags.noteId],
+    references: [notes.id],
+  }),
+  tag: one(tags, {
+    fields: [noteTags.tagId],
+    references: [tags.id],
+  }),
+}));

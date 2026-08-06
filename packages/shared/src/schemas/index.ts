@@ -1,2 +1,4 @@
-// Shared Zod schemas - will be populated in later tasks
-export {};
+// Shared Zod schemas
+export * from './auth.js';
+export * from './tags.js';
+export * from './notes.js';

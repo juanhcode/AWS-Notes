@@ -19,6 +19,7 @@
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env } from './env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -27,7 +28,7 @@ import { errorHandler } from './middleware/errorHandler.js';
  * diseño ya montado. Las rutas de cada módulo de dominio se añaden aquí en
  * tareas futuras (4.6, 5.5, 6.4...), siempre antes de `errorHandler`.
  */
-export function createApp(): Express {
+export async function createApp(): Promise<Express> {
   const app = express();
 
   // Cabeceras de seguridad. Los valores por defecto de helmet ya son
@@ -39,10 +40,30 @@ export function createApp(): Express {
   // navegador envíe la cookie httpOnly del refresh token.
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 
+  // Parser de cookies para leer el refresh token de req.cookies
+  app.use(cookieParser());
+
   app.use(express.json());
 
   // Las rutas de los módulos (auth, notes, tags) se montan aquí en tareas
   // futuras, siempre antes de errorHandler.
+  
+  // Rutas de autenticación (tarea 4.6)
+  // Las rutas /auth/* se montan bajo /api/auth
+  const authRoutes = (await import('./modules/auth/auth.routes.js')).default;
+  app.use('/api/auth', authRoutes);
+  
+  // GET /me vive en /api/me, no /api/auth/me según el contrato del diseño
+  app.get('/api/me', (await import('./middleware/requireAuth.js')).requireAuth, 
+    (await import('./modules/auth/auth.controller.js')).getMe);
+
+  // Rutas de notas (tarea 5.5)
+  const notesRoutes = (await import('./modules/notes/notes.routes.js')).default;
+  app.use('/api/notes', notesRoutes);
+
+  // Rutas de etiquetas (tarea 6.4)
+  const tagsRoutes = (await import('./modules/tags/tags.routes.js')).default;
+  app.use('/api/tags', tagsRoutes);
 
   // Debe ser el último middleware: traduce cualquier error de dominio (o no)
   // a la respuesta JSON `{error: {code, message, details?}}`.

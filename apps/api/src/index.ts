@@ -37,7 +37,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const app = createApp();
+  const app = await createApp();
 
   const server = app.listen(env.PORT, () => {
     console.log(`Servidor escuchando en http://localhost:${env.PORT}`);

@@ -99,16 +99,16 @@ flowchart TD
   - [x] 3.6 Crear `apps/api/src/app.ts` que construya la app Express con helmet, cors, JSON parser y errorHandler montado al final
   - [x] 3.7 Crear `apps/api/src/index.ts` como punto de entrada que valide env, conecte DB y arranque el servidor
 
-- [ ] 4. Módulo de autenticación (registro, login, refresh, logout)
+- [x] 4. Módulo de autenticación (registro, login, refresh, logout)
   **Covers:** Requirements 1, 2 | Design: Flujo de autenticación, Security
-  - [ ] 4.1 Crear `apps/api/src/lib/tokens.ts` con funciones para generar/verificar access token (JWT 15 min) y generar refresh tokens (256 bits entropía, almacenar como SHA-256)
-  - [ ] 4.2 Crear `apps/api/src/modules/auth/auth.repository.ts` con operaciones sobre `users` y `refresh_tokens` (crear usuario, buscar por email, insertar token, buscar token por hash, revocar token, revocar todos)
-  - [ ] 4.3 Crear `apps/api/src/modules/auth/auth.service.ts` con lógica de registro (hash argon2, error genérico si email existe), login (verificación argon2, error genérico), refresh (rotación con detección de reuso) y logout
-  - [ ] 4.4 Crear `apps/api/src/middleware/requireAuth.ts` que extraiga y verifique Bearer token, inyecte `userId` en `req`, responda 401 si falla
-  - [ ] 4.5 Crear `apps/api/src/modules/auth/auth.controller.ts` con validación Zod y respuestas HTTP para register, login, refresh, logout y GET /me
-  - [ ] 4.6 Crear `apps/api/src/modules/auth/auth.routes.ts` con rutas `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/me` y rate limit (5 intentos/15 min por IP)
-  - [ ] 4.7 Crear `packages/shared/src/schemas/auth.ts` con esquemas Zod compartidos (`registerSchema`, `loginSchema`)
-  - [ ] 4.8 Escribir tests de integración para registro, login, refresh (rotación y detección de reuso) y logout contra Postgres real
+  - [x] 4.1 Crear `apps/api/src/lib/tokens.ts` con funciones para generar/verificar access token (JWT 15 min) y generar refresh tokens (256 bits entropía, almacenar como SHA-256)
+  - [x] 4.2 Crear `apps/api/src/modules/auth/auth.repository.ts` con operaciones sobre `users` y `refresh_tokens` (crear usuario, buscar por email, insertar token, buscar token por hash, revocar token, revocar todos)
+  - [x] 4.3 Crear `apps/api/src/modules/auth/auth.service.ts` con lógica de registro (hash argon2, error genérico si email existe), login (verificación argon2, error genérico), refresh (rotación con detección de reuso) y logout
+  - [x] 4.4 Crear `apps/api/src/middleware/requireAuth.ts` que extraiga y verifique Bearer token, inyecte `userId` en `req`, responda 401 si falla
+  - [x] 4.5 Crear `apps/api/src/modules/auth/auth.controller.ts` con validación Zod y respuestas HTTP para register, login, refresh, logout y GET /me
+  - [x] 4.6 Crear `apps/api/src/modules/auth/auth.routes.ts` con rutas `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/me` y rate limit (5 intentos/15 min por IP)
+  - [x] 4.7 Crear `packages/shared/src/schemas/auth.ts` con esquemas Zod compartidos (`registerSchema`, `loginSchema`)
+  - [x] 4.8 Escribir tests de integración para registro, login, refresh (rotación y detección de reuso) y logout contra Postgres real
 
 - [ ] 5. Módulo de notas - CRUD básico
   **Covers:** Requirements 3, 4 | Design: Components and Interfaces (contrato API notas)
