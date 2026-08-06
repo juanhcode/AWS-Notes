@@ -491,20 +491,11 @@ describe('Notes Integration Tests', () => {
       expect(res.body.items).toHaveLength(10);
       expect(res.body.nextCursor).toBeDefined();
 
-      // Log para debug
-      console.log('nextCursor:', res.body.nextCursor);
-      console.log('nextCursor type:', typeof res.body.nextCursor);
-
       // Obtener siguiente página usando el cursor directamente (supertest maneja el encoding)
       const res2 = await request(app)
         .get('/api/notes')
         .query({ limit: 10, cursor: res.body.nextCursor })
         .set('Authorization', `Bearer ${accessToken}`);
-
-      // Log del error si falla
-      if (res2.status !== 200) {
-        console.log('Error response:', res2.body);
-      }
 
       expect(res2.status).toBe(200);
       expect(res2.body.items).toHaveLength(10);

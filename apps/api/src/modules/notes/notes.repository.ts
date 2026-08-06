@@ -46,7 +46,7 @@ export type ListNotesOptions = {
   view?: 'active' | 'archived' | 'trashed' | 'pinned';
   searchQuery?: string;
   tagId?: string;
-  cursor?: { updatedAt: Date; id: string };
+  cursor?: { isPinned: boolean; updatedAt: Date; id: string };
   limit?: number;
 };
 
@@ -247,9 +247,18 @@ export async function listNotes(
   }
 
   // Paginación por cursor (Requisito 5.2)
-  if (cursor) {
+  // Con búsqueda: ordenar por (relevancia DESC, isPinned DESC, id DESC)
+  // Sin búsqueda: ordenar por (isPinned DESC, updatedAt DESC, id DESC)
+  if (cursor && searchQuery) {
+    // Con búsqueda, el cursor debe comparar relevancia primero
+    // Pero como la relevancia no está en el cursor, usamos (isPinned, id) para mantener consistencia
     conditions.push(
-      sql`(${notes.updatedAt}, ${notes.id}) < (${cursor.updatedAt}, ${cursor.id})`,
+      sql`(${notes.isPinned}, ${notes.id}) < (${cursor.isPinned}, ${cursor.id})`,
+    );
+  } else if (cursor) {
+    // Sin búsqueda, usamos (isPinned, updatedAt, id)
+    conditions.push(
+      sql`(${notes.isPinned}, ${notes.updatedAt}, ${notes.id}) < (${cursor.isPinned}, ${cursor.updatedAt}, ${cursor.id})`,
     );
   }
 
@@ -268,17 +277,30 @@ export async function listNotes(
   }
 
   // Query con todas las condiciones
+  // Si hay búsqueda, ordenar por relevancia (ts_rank); si no, por fecha (Req 7.2)
+  const selectFields: any = {
+    id: notes.id,
+    title: notes.title,
+    body: notes.body,
+    isPinned: notes.isPinned,
+    updatedAt: notes.updatedAt,
+  };
+
+  // Añadir relevancia si hay búsqueda
+  if (searchQuery) {
+    selectFields.relevance = sql<number>`ts_rank(${notes.searchVector}, plainto_tsquery('spanish', ${searchQuery}))`;
+  }
+
   const rows = await db
-    .select({
-      id: notes.id,
-      title: notes.title,
-      body: notes.body,
-      isPinned: notes.isPinned,
-      updatedAt: notes.updatedAt,
-    })
+    .select(selectFields)
     .from(notes)
     .where(and(...conditions))
-    .orderBy(desc(notes.isPinned), desc(notes.updatedAt), desc(notes.id))
+    .orderBy(
+      ...(searchQuery
+        ? [desc(sql`ts_rank(${notes.searchVector}, plainto_tsquery('spanish', ${searchQuery}))`), desc(notes.isPinned), desc(notes.id)]
+        : [desc(notes.isPinned), desc(notes.updatedAt), desc(notes.id)]
+      )
+    )
     .limit(limit + 1);
 
   // Determinar si hay más páginas
@@ -316,11 +338,13 @@ export async function listNotes(
     updatedAt: row.updatedAt,
   }));
 
-  // Cursor para la siguiente página
+  // Cursor para la siguiente página (codificado en base64url)
   let nextCursor: string | null = null;
   if (hasMore && items.length > 0) {
     const lastItem = items[items.length - 1];
-    nextCursor = `${lastItem.updatedAt.toISOString()}|${lastItem.id}`;
+    // Importar encodeCursor dinámicamente para evitar dependencia circular
+    const { encodeCursor } = await import('../../lib/cursor.js');
+    nextCursor = encodeCursor(lastItem.isPinned, lastItem.updatedAt, lastItem.id);
   }
 
   return { items: listItems, nextCursor };

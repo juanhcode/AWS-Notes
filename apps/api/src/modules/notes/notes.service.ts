@@ -140,7 +140,7 @@ export async function listNotes(
     view?: 'active' | 'archived' | 'trashed' | 'pinned';
     searchQuery?: string;
     tagId?: string;
-    cursor?: { updatedAt: Date; id: string };
+    cursor?: { isPinned: boolean; updatedAt: Date; id: string };
     limit?: number;
   },
 ): Promise<{ items: notesRepo.NoteListItem[]; nextCursor: string | null }> {

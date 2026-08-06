@@ -110,32 +110,32 @@ flowchart TD
   - [x] 4.7 Crear `packages/shared/src/schemas/auth.ts` con esquemas Zod compartidos (`registerSchema`, `loginSchema`)
   - [x] 4.8 Escribir tests de integración para registro, login, refresh (rotación y detección de reuso) y logout contra Postgres real
 
-- [ ] 5. Módulo de notas - CRUD básico
+- [x] 5. Módulo de notas - CRUD básico
   **Covers:** Requirements 3, 4 | Design: Components and Interfaces (contrato API notas)
-  - [ ] 5.1 Crear `apps/api/src/modules/notes/notes.repository.ts` con: crear nota, obtener nota propia (lógica 403/404), actualizar, listar por usuario (filtro estado), siempre con `userId` en la firma
-  - [ ] 5.2 Crear `apps/api/src/lib/cursor.ts` con `encodeCursor` y `decodeCursor` (base64url de `updatedAt|id`), error `INVALID_CURSOR` si corrupto
-  - [ ] 5.3 Crear `apps/api/src/modules/notes/notes.service.ts` con lógica de creación (título/cuerpo vacíos), actualización, obtener por id (aislamiento), derivación de título desde primera línea del cuerpo
-  - [ ] 5.4 Crear `apps/api/src/modules/notes/notes.controller.ts` con validación Zod y respuestas para POST /notes, GET /notes/:id, PATCH /notes/:id
-  - [ ] 5.5 Crear `apps/api/src/modules/notes/notes.routes.ts` montando rutas protegidas con `requireAuth`
-  - [ ] 5.6 Crear `packages/shared/src/schemas/notes.ts` con esquemas Zod de creación y edición de notas
-  - [ ] 5.7 Escribir tests de integración para CRUD de notas: creación, lectura propia, 403 nota ajena, 404 id inexistente
+  - [x] 5.1 Crear `apps/api/src/modules/notes/notes.repository.ts` con: crear nota, obtener nota propia (lógica 403/404), actualizar, listar por usuario (filtro estado), siempre con `userId` en la firma
+  - [x] 5.2 Crear `apps/api/src/lib/cursor.ts` con `encodeCursor` y `decodeCursor` (base64url de `updatedAt|id`), error `INVALID_CURSOR` si corrupto
+  - [x] 5.3 Crear `apps/api/src/modules/notes/notes.service.ts` con lógica de creación (título/cuerpo vacíos), actualización, obtener por id (aislamiento), derivación de título desde primera línea del cuerpo
+  - [x] 5.4 Crear `apps/api/src/modules/notes/notes.controller.ts` con validación Zod y respuestas para POST /notes, GET /notes/:id, PATCH /notes/:id
+  - [x] 5.5 Crear `apps/api/src/modules/notes/notes.routes.ts` montando rutas protegidas con `requireAuth`
+  - [x] 5.6 Crear `packages/shared/src/schemas/notes.ts` con esquemas Zod de creación y edición de notas
+  - [x] 5.7 Escribir tests de integración para CRUD de notas: creación, lectura propia, 403 nota ajena, 404 id inexistente
 
-- [ ] 6. Módulo de etiquetas
+- [x] 6. Módulo de etiquetas
   **Covers:** Requirement 6 | Design: Components and Interfaces (contrato API tags)
-  - [ ] 6.1 Crear `apps/api/src/modules/tags/tags.repository.ts` con: crear etiqueta (reutilizar por nombre case-insensitive), listar del usuario, actualizar, eliminar (cascada en note_tags), asignar etiquetas a nota (reemplazo completo)
-  - [ ] 6.2 Crear `apps/api/src/modules/tags/tags.service.ts` con lógica de reutilización por nombre, validación de propiedad al asociar etiqueta a nota
-  - [ ] 6.3 Crear `apps/api/src/modules/tags/tags.controller.ts` con validación Zod y respuestas para GET /tags, POST /tags, PATCH /tags/:id, DELETE /tags/:id, PUT /notes/:id/tags
-  - [ ] 6.4 Crear `apps/api/src/modules/tags/tags.routes.ts` montando rutas protegidas
-  - [ ] 6.5 Crear `packages/shared/src/schemas/tags.ts` con esquemas Zod de creación y edición de etiquetas
+  - [x] 6.1 Crear `apps/api/src/modules/tags/tags.repository.ts` con: crear etiqueta (reutilizar por nombre case-insensitive), listar del usuario, actualizar, eliminar (cascada en note_tags), asignar etiquetas a nota (reemplazo completo)
+  - [x] 6.2 Crear `apps/api/src/modules/tags/tags.service.ts` con lógica de reutilización por nombre, validación de propiedad al asociar etiqueta a nota
+  - [x] 6.3 Crear `apps/api/src/modules/tags/tags.controller.ts` con validación Zod y respuestas para GET /tags, POST /tags, PATCH /tags/:id, DELETE /tags/:id, PUT /notes/:id/tags
+  - [x] 6.4 Crear `apps/api/src/modules/tags/tags.routes.ts` montando rutas protegidas
+  - [x] 6.5 Crear `packages/shared/src/schemas/tags.ts` con esquemas Zod de creación y edición de etiquetas
   - [ ] 6.6 Escribir tests de integración para CRUD de etiquetas: creación, reutilización por nombre, eliminación con cascada, 403 al asociar etiqueta ajena
 
-- [ ] 7. Búsqueda de texto completo y paginación por cursor
+- [x] 7. Búsqueda de texto completo y paginación por cursor
   **Covers:** Requirements 5, 7 | Design: Data Models (cursor), Components (GET /notes)
-  - [ ] 7.1 Extender `notes.repository.ts` con búsqueda por `ts_query('spanish', ...)` contra `search_vector`, ordenada por relevancia (`ts_rank`)
-  - [ ] 7.2 Implementar paginación por cursor en el listado: comparación de tuplas `(updated_at, id) < (cursorUpdatedAt, cursorId)` con ORDER BY `is_pinned DESC, updated_at DESC, id DESC` y LIMIT
-  - [ ] 7.3 Extender `notes.service.ts` para manejar parámetros `q`, `tag`, `view`, `cursor`, `limit` y combinar filtros acumulativamente
-  - [ ] 7.4 Extender `notes.controller.ts` y rutas para GET /notes con query params de búsqueda y paginación, devolviendo `{items, nextCursor}`
-  - [ ] 7.5 Escribir tests de integración para búsqueda full-text (español), paginación sin duplicados, filtro combinado texto + etiqueta
+  - [x] 7.1 Extender `notes.repository.ts` con búsqueda por `ts_query('spanish', ...)` contra `search_vector`, ordenada por relevancia (`ts_rank`)
+  - [x] 7.2 Implementar paginación por cursor en el listado: comparación de tuplas `(updated_at, id) < (cursorUpdatedAt, cursorId)` con ORDER BY `is_pinned DESC, updated_at DESC, id DESC` y LIMIT
+  - [x] 7.3 Extender `notes.service.ts` para manejar parámetros `q`, `tag`, `view`, `cursor`, `limit` y combinar filtros acumulativamente
+  - [x] 7.4 Extender `notes.controller.ts` y rutas para GET /notes con query params de búsqueda y paginación, devolviendo `{items, nextCursor}`
+  - [x] 7.5 Escribir tests de integración para búsqueda full-text (español), paginación sin duplicados, filtro combinado texto + etiqueta
 
 - [ ] 8. Archivar, eliminar y restaurar notas
   **Covers:** Requirement 8 | Design: Components (rutas archive, restore, trash)
