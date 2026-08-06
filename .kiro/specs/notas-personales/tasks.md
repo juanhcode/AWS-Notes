@@ -82,12 +82,12 @@ flowchart TD
   - [x] 1.6 Crear `apps/api/package.json`, `apps/api/tsconfig.json` con dependencias del diseño (express, drizzle-orm, pg, zod, argon2, jsonwebtoken, helmet, express-rate-limit)
   - [x] 1.7 Crear `apps/web/package.json`, `apps/web/tsconfig.json` y configuración de Vite con dependencias del diseño (react, react-router-dom, @tanstack/react-query, marked, dompurify)
 
-- [ ] 2. Esquema de base de datos y migraciones
+- [x] 2. Esquema de base de datos y migraciones
   **Covers:** Requirement 10.2 | Design: Data Models (esquema Drizzle)
-  - [ ] 2.1 Crear `apps/api/src/db/schema.ts` con tablas `users`, `refresh_tokens`, `notes`, `tags`, `note_tags` según el diseño, incluyendo índices, restricciones únicas y columna generada `search_vector`
-  - [ ] 2.2 Crear `apps/api/drizzle.config.ts` apuntando al esquema y a la carpeta `drizzle/` para migraciones
-  - [ ] 2.3 Generar la migración SQL inicial con `drizzle-kit generate` y revisar el SQL generado (ajustar índices sobre expresiones si es necesario)
-  - [ ] 2.4 Crear script npm `db:migrate` que aplique las migraciones con `drizzle-kit migrate`
+  - [x] 2.1 Crear `apps/api/src/db/schema.ts` con tablas `users`, `refresh_tokens`, `notes`, `tags`, `note_tags` según el diseño, incluyendo índices, restricciones únicas y columna generada `search_vector`
+  - [x] 2.2 Crear `apps/api/drizzle.config.ts` apuntando al esquema y a la carpeta `drizzle/` para migraciones
+  - [x] 2.3 Generar la migración SQL inicial con `drizzle-kit generate` y revisar el SQL generado (ajustar índices sobre expresiones si es necesario)
+  - [x] 2.4 Crear script npm `db:migrate` que aplique las migraciones con `drizzle-kit migrate`
 
 - [ ] 3. Configuración del backend (Express, middleware, errores)
   **Covers:** Requirement 10.3 | Design: Architecture, Error Handling

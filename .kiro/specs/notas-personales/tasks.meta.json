@@ -1,0 +1,631 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 Crear `apps/api/src/db/schema.ts` con tablas `users`, `refresh_tokens`, `notes`, `tags`, `note_tags` según el diseño, incluyendo índices, restricciones únicas y columna generada `search_vector`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119376
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023128945
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023410406
+      }
+    ],
+    "2.2 Crear `apps/api/drizzle.config.ts` apuntando al esquema y a la carpeta `drizzle/` para migraciones": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119475
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023415149
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023934378
+      }
+    ],
+    "2.3 Generar la migración SQL inicial con `drizzle-kit generate` y revisar el SQL generado (ajustar índices sobre expresiones si es necesario)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119532
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023938917
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786024036492
+      }
+    ],
+    "2.4 Crear script npm `db:migrate` que aplique las migraciones con `drizzle-kit migrate`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119572
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786024040901
+      },
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786024147528
+      }
+    ],
+    "3.1 Crear `apps/api/src/env.ts` con validación de variables de entorno usando Zod; si falta alguna, fallar con mensaje indicando cuál falta": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119609
+      },
+      {
+        "executionId": "d51ca7aa-b86b-4624-80e5-79a80f56d569",
+        "chatSessionId": "sess_e6886912-ada9-4a55-957a-4d054fb7ce13",
+        "timestamp": 1786024325708
+      }
+    ],
+    "3.2 Crear `apps/api/src/db/client.ts` con la conexión a PostgreSQL usando `pg` y Drizzle": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119644
+      }
+    ],
+    "3.3 Crear `apps/api/src/lib/errors.ts` con la jerarquía `AppError` y subclases (`ValidationError`, `UnauthenticatedError`, `ForbiddenError`, `NotFoundError`, `RateLimitedError`) según la tabla del diseño": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119675
+      }
+    ],
+    "3.4 Crear `apps/api/src/middleware/errorHandler.ts` que traduzca `AppError` a respuesta JSON `{error: {code, message, details?}}` y registre traza sin exponer detalles internos": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119710
+      }
+    ],
+    "3.5 Crear `apps/api/src/middleware/validate.ts` como middleware genérico de validación Zod que lance `ValidationError` con detalles por campo": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119744
+      }
+    ],
+    "3.6 Crear `apps/api/src/app.ts` que construya la app Express con helmet, cors, JSON parser y errorHandler montado al final": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119785
+      }
+    ],
+    "3.7 Crear `apps/api/src/index.ts` como punto de entrada que valide env, conecte DB y arranque el servidor": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119823
+      }
+    ],
+    "4.1 Crear `apps/api/src/lib/tokens.ts` con funciones para generar/verificar access token (JWT 15 min) y generar refresh tokens (256 bits entropía, almacenar como SHA-256)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119855
+      }
+    ],
+    "4.2 Crear `apps/api/src/modules/auth/auth.repository.ts` con operaciones sobre `users` y `refresh_tokens` (crear usuario, buscar por email, insertar token, buscar token por hash, revocar token, revocar todos)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119884
+      }
+    ],
+    "4.3 Crear `apps/api/src/modules/auth/auth.service.ts` con lógica de registro (hash argon2, error genérico si email existe), login (verificación argon2, error genérico), refresh (rotación con detección de reuso) y logout": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119917
+      }
+    ],
+    "4.4 Crear `apps/api/src/middleware/requireAuth.ts` que extraiga y verifique Bearer token, inyecte `userId` en `req`, responda 401 si falla": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119956
+      }
+    ],
+    "4.5 Crear `apps/api/src/modules/auth/auth.controller.ts` con validación Zod y respuestas HTTP para register, login, refresh, logout y GET /me": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023119991
+      }
+    ],
+    "4.6 Crear `apps/api/src/modules/auth/auth.routes.ts` con rutas `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/me` y rate limit (5 intentos/15 min por IP)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120026
+      }
+    ],
+    "4.7 Crear `packages/shared/src/schemas/auth.ts` con esquemas Zod compartidos (`registerSchema`, `loginSchema`)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120061
+      }
+    ],
+    "4.8 Escribir tests de integración para registro, login, refresh (rotación y detección de reuso) y logout contra Postgres real": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120094
+      }
+    ],
+    "5.1 Crear `apps/api/src/modules/notes/notes.repository.ts` con: crear nota, obtener nota propia (lógica 403/404), actualizar, listar por usuario (filtro estado), siempre con `userId` en la firma": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120140
+      }
+    ],
+    "5.2 Crear `apps/api/src/lib/cursor.ts` con `encodeCursor` y `decodeCursor` (base64url de `updatedAt|id`), error `INVALID_CURSOR` si corrupto": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120169
+      }
+    ],
+    "5.3 Crear `apps/api/src/modules/notes/notes.service.ts` con lógica de creación (título/cuerpo vacíos), actualización, obtener por id (aislamiento), derivación de título desde primera línea del cuerpo": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120217
+      }
+    ],
+    "5.4 Crear `apps/api/src/modules/notes/notes.controller.ts` con validación Zod y respuestas para POST /notes, GET /notes/:id, PATCH /notes/:id": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120249
+      }
+    ],
+    "5.5 Crear `apps/api/src/modules/notes/notes.routes.ts` montando rutas protegidas con `requireAuth`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120282
+      }
+    ],
+    "5.6 Crear `packages/shared/src/schemas/notes.ts` con esquemas Zod de creación y edición de notas": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120310
+      }
+    ],
+    "5.7 Escribir tests de integración para CRUD de notas: creación, lectura propia, 403 nota ajena, 404 id inexistente": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120344
+      }
+    ],
+    "6.1 Crear `apps/api/src/modules/tags/tags.repository.ts` con: crear etiqueta (reutilizar por nombre case-insensitive), listar del usuario, actualizar, eliminar (cascada en note_tags), asignar etiquetas a nota (reemplazo completo)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120376
+      }
+    ],
+    "6.2 Crear `apps/api/src/modules/tags/tags.service.ts` con lógica de reutilización por nombre, validación de propiedad al asociar etiqueta a nota": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120411
+      }
+    ],
+    "6.3 Crear `apps/api/src/modules/tags/tags.controller.ts` con validación Zod y respuestas para GET /tags, POST /tags, PATCH /tags/:id, DELETE /tags/:id, PUT /notes/:id/tags": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120444
+      }
+    ],
+    "6.4 Crear `apps/api/src/modules/tags/tags.routes.ts` montando rutas protegidas": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120477
+      }
+    ],
+    "6.5 Crear `packages/shared/src/schemas/tags.ts` con esquemas Zod de creación y edición de etiquetas": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120527
+      }
+    ],
+    "6.6 Escribir tests de integración para CRUD de etiquetas: creación, reutilización por nombre, eliminación con cascada, 403 al asociar etiqueta ajena": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120565
+      }
+    ],
+    "7.1 Extender `notes.repository.ts` con búsqueda por `ts_query('spanish', ...)` contra `search_vector`, ordenada por relevancia (`ts_rank`)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120594
+      }
+    ],
+    "7.2 Implementar paginación por cursor en el listado: comparación de tuplas `(updated_at, id) < (cursorUpdatedAt, cursorId)` con ORDER BY `is_pinned DESC, updated_at DESC, id DESC` y LIMIT": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120626
+      }
+    ],
+    "7.3 Extender `notes.service.ts` para manejar parámetros `q`, `tag`, `view`, `cursor`, `limit` y combinar filtros acumulativamente": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120668
+      }
+    ],
+    "7.4 Extender `notes.controller.ts` y rutas para GET /notes con query params de búsqueda y paginación, devolviendo `{items, nextCursor}`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120704
+      }
+    ],
+    "7.5 Escribir tests de integración para búsqueda full-text (español), paginación sin duplicados, filtro combinado texto + etiqueta": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120736
+      }
+    ],
+    "8.1 Extender `notes.repository.ts` con operaciones: archivar (set `archived_at`), borrado suave (set `deleted_at`, limpiar `archived_at`), restaurar (limpiar ambas), purgar definitivamente, purgar notas >30 días en papelera": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120769
+      }
+    ],
+    "8.2 Extender `notes.service.ts` con lógica de transiciones de estado (archivada → eliminada pasa a papelera, nunca en dos estados)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120804
+      }
+    ],
+    "8.3 Crear controlador y rutas para POST /notes/:id/archive, POST /notes/:id/restore, DELETE /notes/:id (borrado suave) y DELETE /notes/trash (purga)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120836
+      }
+    ],
+    "8.4 Escribir tests de integración para ciclo archivar→restaurar, eliminar→restaurar, purga de papelera y exclusividad de estado": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120869
+      }
+    ],
+    "9.1 Crear `apps/api/src/db/seed.ts` que cree un usuario de prueba (`demo@example.com` / `demo1234`), notas con Markdown variado, etiquetas con colores y asociaciones nota-etiqueta": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120901
+      }
+    ],
+    "9.2 Crear script npm `db:seed` que ejecute el seed": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120934
+      }
+    ],
+    "10.1 Configurar Vite con React + TypeScript, proxy de `/api` al backend en desarrollo": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023120984
+      }
+    ],
+    "10.2 Crear `apps/web/src/main.tsx` con `QueryClientProvider` y `RouterProvider`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121012
+      }
+    ],
+    "10.3 Crear `apps/web/src/router.tsx` con rutas `/login`, `/register`, `/notes`, `/notes/:id` y layout protegido": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121045
+      }
+    ],
+    "10.4 Crear `apps/web/src/lib/apiClient.ts` con fetch wrapper que añada Bearer token, detecte 401, serialice refresh concurrentes y reintente la petición original": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121082
+      }
+    ],
+    "10.5 Crear `apps/web/src/lib/queryKeys.ts` con factory de claves para TanStack Query (notes, tags, user)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121117
+      }
+    ],
+    "11.1 Crear `apps/web/src/features/auth/hooks/useAuth.ts` con contexto de autenticación (user, login, register, logout, estado de carga)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121149
+      }
+    ],
+    "11.2 Crear página de registro (`/register`) con formulario (email, password), validación con esquemas compartidos, errores por campo": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121177
+      }
+    ],
+    "11.3 Crear página de login (`/login`) con formulario, error genérico en fallo, redirección a `/notes` en éxito": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121211
+      }
+    ],
+    "11.4 Implementar recuperación de sesión al cargar la app: llamar `/auth/refresh` y si hay cookie válida, obtener usuario con GET /me": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121251
+      }
+    ],
+    "11.5 Implementar guard de rutas protegidas que redirija a `/login` si no hay sesión": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121284
+      }
+    ],
+    "12.1 Crear componente `AppLayout` con tres zonas (sidebar, listado, editor) en CSS Grid/Flexbox, colapsando a pila en pantallas < 768px": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121318
+      }
+    ],
+    "12.2 Crear componente `Sidebar` con navegación entre vistas (Activas, Archivadas, Papelera), lista de etiquetas y botón de nueva nota": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121353
+      }
+    ],
+    "12.3 Implementar navegación entre zonas en móvil (listado al seleccionar vista, editor al seleccionar nota, botón volver)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121392
+      }
+    ],
+    "13.1 Crear componente `NoteList` con `useInfiniteQuery` que consuma GET /notes con paginación por cursor y scroll infinito": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121421
+      }
+    ],
+    "13.2 Crear componente `NoteListItem` mostrando título (derivado si vacío), extracto, etiquetas con color y fecha relativa": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121460
+      }
+    ],
+    "13.3 Implementar indicador de notas fijadas al inicio del listado": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121494
+      }
+    ],
+    "13.4 Implementar estado vacío con acción directa para crear primera nota": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121528
+      }
+    ],
+    "13.5 Conectar selección de nota con navegación a `/notes/:id`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121562
+      }
+    ],
+    "14.1 Crear componente `NoteEditor` con textarea para Markdown y carga de nota por id": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121606
+      }
+    ],
+    "14.2 Implementar hook `useAutosave` con debounce 800 ms, mutación TanStack Query, retroceso exponencial en error, conservación de contenido local": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121637
+      }
+    ],
+    "14.3 Crear componente `SaveStatus` como región `aria-live=\"polite\"` con estados guardando/guardado/error": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121687
+      }
+    ],
+    "14.4 Crear componente `MarkdownPreview` usando `marked` + `DOMPurify.sanitize` para vista previa segura": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121717
+      }
+    ],
+    "14.5 Implementar toggle entre edición y vista previa (o vista dividida en pantalla ancha)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121745
+      }
+    ],
+    "14.6 Implementar fijado/desfijado de nota desde el editor (PATCH isPinned)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121785
+      }
+    ],
+    "15.1 Crear componente `TagPicker` para asignar/quitar etiquetas a una nota (PUT /notes/:id/tags), con creación al vuelo": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121818
+      }
+    ],
+    "15.2 Implementar listado de etiquetas en Sidebar con conteo y filtro al hacer clic": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121847
+      }
+    ],
+    "15.3 Crear modal/formulario para gestionar etiquetas (crear, editar nombre/color, eliminar con confirmación)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121885
+      }
+    ],
+    "15.4 Conectar filtro por etiqueta con query param `tag` del listado": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121918
+      }
+    ],
+    "16.1 Crear componente `SearchInput` con debounce 300 ms que actualice query param `q`": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121955
+      }
+    ],
+    "16.2 Integrar búsqueda con listado: pasar `q` y `tag` como filtros acumulativos a la query de notas": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023121994
+      }
+    ],
+    "16.3 Mostrar estado diferenciado cuando búsqueda no tiene resultados vs. sin notas": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122029
+      }
+    ],
+    "17.1 Implementar acciones de archivar/desarchivar nota desde editor y listado (POST /notes/:id/archive)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122069
+      }
+    ],
+    "17.2 Implementar eliminación de nota (DELETE /notes/:id) con confirmación": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122097
+      }
+    ],
+    "17.3 Crear vista «Archivadas» (view=archived) y «Papelera» (view=trashed) reutilizando componente de listado": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122132
+      }
+    ],
+    "17.4 Implementar restaurar desde papelera (POST /notes/:id/restore) y vaciar papelera (DELETE /notes/trash) con confirmación": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122164
+      }
+    ],
+    "18.1 Asegurar foco visible y orden de tabulación coherente en todos los controles (sidebar, listado, editor, modales)": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122197
+      }
+    ],
+    "18.2 Añadir nombres accesibles (aria-label, aria-labelledby) y asegurar contraste WCAG 2.1 AA": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122231
+      }
+    ],
+    "18.3 Verificar que `SaveStatus` y notificaciones usen `aria-live` para anunciar cambios": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122263
+      }
+    ],
+    "18.4 Probar y ajustar layout responsive: tres zonas en escritorio, pila con navegación en móvil": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786023122298
+      }
+    ],
+    "2. Esquema de base de datos y migraciones": [
+      {
+        "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
+        "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
+        "timestamp": 1786024147569
+      }
+    ]
+  }
+}
