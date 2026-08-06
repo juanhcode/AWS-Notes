@@ -79,6 +79,16 @@
         "executionId": "d51ca7aa-b86b-4624-80e5-79a80f56d569",
         "chatSessionId": "sess_e6886912-ada9-4a55-957a-4d054fb7ce13",
         "timestamp": 1786024325708
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786025153518
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786025992870
       }
     ],
     "3.2 Crear `apps/api/src/db/client.ts` con la conexión a PostgreSQL usando `pg` y Drizzle": [
@@ -86,6 +96,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119644
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786025997087
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026185363
       }
     ],
     "3.3 Crear `apps/api/src/lib/errors.ts` con la jerarquía `AppError` y subclases (`ValidationError`, `UnauthenticatedError`, `ForbiddenError`, `NotFoundError`, `RateLimitedError`) según la tabla del diseño": [
@@ -93,6 +113,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119675
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026190212
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026377974
       }
     ],
     "3.4 Crear `apps/api/src/middleware/errorHandler.ts` que traduzca `AppError` a respuesta JSON `{error: {code, message, details?}}` y registre traza sin exponer detalles internos": [
@@ -100,6 +130,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119710
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026382751
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026548950
       }
     ],
     "3.5 Crear `apps/api/src/middleware/validate.ts` como middleware genérico de validación Zod que lance `ValidationError` con detalles por campo": [
@@ -107,6 +147,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119744
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026553943
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026698346
       }
     ],
     "3.6 Crear `apps/api/src/app.ts` que construya la app Express con helmet, cors, JSON parser y errorHandler montado al final": [
@@ -114,6 +164,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119785
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786026702613
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786027021659
       }
     ],
     "3.7 Crear `apps/api/src/index.ts` como punto de entrada que valide env, conecte DB y arranque el servidor": [
@@ -121,6 +181,16 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786023119823
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786027026272
+      },
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786027168409
       }
     ],
     "4.1 Crear `apps/api/src/lib/tokens.ts` con funciones para generar/verificar access token (JWT 15 min) y generar refresh tokens (256 bits entropía, almacenar como SHA-256)": [
@@ -625,6 +695,13 @@
         "executionId": "0bc9a299-bd21-4cb7-98f2-9076919d9325",
         "chatSessionId": "sess_d0869bd2-9758-4930-b1e0-75a265086bfb",
         "timestamp": 1786024147569
+      }
+    ],
+    "3. Configuración del backend (Express, middleware, errores)": [
+      {
+        "executionId": "5c0de700-8fce-4d15-87e3-5015b09d7f2a",
+        "chatSessionId": "sess_ba8d8c0b-d494-4d38-bb93-2370a34d7e3f",
+        "timestamp": 1786027168454
       }
     ]
   }

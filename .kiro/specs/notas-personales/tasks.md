@@ -89,15 +89,15 @@ flowchart TD
   - [x] 2.3 Generar la migración SQL inicial con `drizzle-kit generate` y revisar el SQL generado (ajustar índices sobre expresiones si es necesario)
   - [x] 2.4 Crear script npm `db:migrate` que aplique las migraciones con `drizzle-kit migrate`
 
-- [ ] 3. Configuración del backend (Express, middleware, errores)
+- [x] 3. Configuración del backend (Express, middleware, errores)
   **Covers:** Requirement 10.3 | Design: Architecture, Error Handling
-  - [ ] 3.1 Crear `apps/api/src/env.ts` con validación de variables de entorno usando Zod; si falta alguna, fallar con mensaje indicando cuál falta
-  - [ ] 3.2 Crear `apps/api/src/db/client.ts` con la conexión a PostgreSQL usando `pg` y Drizzle
-  - [ ] 3.3 Crear `apps/api/src/lib/errors.ts` con la jerarquía `AppError` y subclases (`ValidationError`, `UnauthenticatedError`, `ForbiddenError`, `NotFoundError`, `RateLimitedError`) según la tabla del diseño
-  - [ ] 3.4 Crear `apps/api/src/middleware/errorHandler.ts` que traduzca `AppError` a respuesta JSON `{error: {code, message, details?}}` y registre traza sin exponer detalles internos
-  - [ ] 3.5 Crear `apps/api/src/middleware/validate.ts` como middleware genérico de validación Zod que lance `ValidationError` con detalles por campo
-  - [ ] 3.6 Crear `apps/api/src/app.ts` que construya la app Express con helmet, cors, JSON parser y errorHandler montado al final
-  - [ ] 3.7 Crear `apps/api/src/index.ts` como punto de entrada que valide env, conecte DB y arranque el servidor
+  - [x] 3.1 Crear `apps/api/src/env.ts` con validación de variables de entorno usando Zod; si falta alguna, fallar con mensaje indicando cuál falta
+  - [x] 3.2 Crear `apps/api/src/db/client.ts` con la conexión a PostgreSQL usando `pg` y Drizzle
+  - [x] 3.3 Crear `apps/api/src/lib/errors.ts` con la jerarquía `AppError` y subclases (`ValidationError`, `UnauthenticatedError`, `ForbiddenError`, `NotFoundError`, `RateLimitedError`) según la tabla del diseño
+  - [x] 3.4 Crear `apps/api/src/middleware/errorHandler.ts` que traduzca `AppError` a respuesta JSON `{error: {code, message, details?}}` y registre traza sin exponer detalles internos
+  - [x] 3.5 Crear `apps/api/src/middleware/validate.ts` como middleware genérico de validación Zod que lance `ValidationError` con detalles por campo
+  - [x] 3.6 Crear `apps/api/src/app.ts` que construya la app Express con helmet, cors, JSON parser y errorHandler montado al final
+  - [x] 3.7 Crear `apps/api/src/index.ts` como punto de entrada que valide env, conecte DB y arranque el servidor
 
 - [ ] 4. Módulo de autenticación (registro, login, refresh, logout)
   **Covers:** Requirements 1, 2 | Design: Flujo de autenticación, Security
