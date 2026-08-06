@@ -1,11 +1,31 @@
 // apps/api/src/modules/notes/notes.service.ts
 //
-// Lógica de negocio del módulo de notas (tarea 5.3): CRUD, archivado,
+// Lógica de negocio del módulo de notas (tarea 5.3, 8.2): CRUD, archivado,
 // eliminación y restauración, con validación de permisos.
 //
 // Los servicios no conocen HTTP: lanzan errores de dominio (`AppError` y
 // subclases) que el controlador traduce a respuestas JSON con el middleware
 // `errorHandler`.
+//
+// ## Máquina de estados de una nota (Property 2: Exclusividad de estado)
+//
+// Una nota está en exactamente UNO de estos estados:
+// - **Activa**: archived_at = NULL, deleted_at = NULL
+// - **Archivada**: archived_at != NULL, deleted_at = NULL
+// - **Papelera**: deleted_at != NULL, archived_at = NULL
+//
+// Transiciones válidas:
+// ```
+//   Activa ←→ Archivada    (setArchived)
+//      ↓         ↓
+//   ←← Papelera ←←         (deleteNote: limpia archived_at)
+//      ↓
+//   Activa                 (restoreNote: limpia ambos)
+// ```
+//
+// Invariante: una nota NUNCA tiene archived_at y deleted_at no-nulos
+// simultáneamente. El repositorio garantiza esto limpiando archived_at al
+// establecer deleted_at.
 import { AppError } from '../../lib/errors.js';
 import * as notesRepo from './notes.repository.js';
 
@@ -72,38 +92,85 @@ export async function updateNote(
 
 /**
  * Archiva o desarchiva una nota. Requisito 8.1.
+ * 
+ * Transiciones de estado válidas:
+ * - Activa → Archivada: marcar archived_at
+ * - Archivada → Activa: limpiar archived_at (al desarchivar)
+ * 
+ * No permite archivar una nota eliminada (debe restaurarse primero).
  */
 export async function setArchived(
   noteId: string,
   userId: string,
   archived: boolean,
 ): Promise<notesRepo.NoteRow> {
-  // Verificar propiedad
-  await getNote(noteId, userId);
+  // Verificar propiedad y obtener estado actual
+  const note = await getNote(noteId, userId);
+
+  // Validar transición de estado: no se puede archivar una nota eliminada
+  if (note.deletedAt !== null && archived) {
+    throw new AppError(
+      'INVALID_STATE_TRANSITION',
+      400,
+      'No se puede archivar una nota eliminada. Restáurala primero.'
+    );
+  }
 
   return await notesRepo.setArchived(noteId, userId, archived);
 }
 
 /**
- * Elimina una nota (borrado suave). Requisito 8.2.
+ * Elimina una nota (borrado suave). Requisito 8.2, Property 2.
+ * 
+ * Transiciones de estado válidas:
+ * - Activa → Papelera: marcar deleted_at
+ * - Archivada → Papelera: marcar deleted_at y limpiar archived_at
+ * 
+ * La exclusividad de estado (Property 2) se garantiza en el repositorio:
+ * softDelete limpia archived_at automáticamente para asegurar que una nota
+ * nunca esté en dos estados simultáneamente.
+ * 
+ * Una nota eliminada se puede restaurar con restoreNote() mientras no se haya
+ * purgado definitivamente.
  */
 export async function deleteNote(noteId: string, userId: string): Promise<void> {
-  // Verificar propiedad
-  await getNote(noteId, userId);
+  // Verificar propiedad y obtener estado actual
+  const note = await getNote(noteId, userId);
 
+  // Una nota ya eliminada no necesita eliminarse de nuevo (idempotente)
+  if (note.deletedAt !== null) {
+    return; // Ya está en la papelera
+  }
+
+  // El repositorio se encarga de limpiar archived_at si la nota estaba archivada
   await notesRepo.softDelete(noteId, userId);
 }
 
 /**
- * Restaura una nota archivada o eliminada. Requisito 8.3.
+ * Restaura una nota archivada o eliminada. Requisito 8.3, Property 4.
+ * 
+ * Transiciones de estado válidas:
+ * - Archivada → Activa: limpiar archived_at
+ * - Papelera → Activa: limpiar deleted_at (y archived_at si existiera)
+ * 
+ * Property 4 (reversibilidad): restaurar devuelve la nota al estado activo
+ * conservando todo su contenido (título, cuerpo, etiquetas, fijado).
+ * 
+ * Es idempotente: restaurar una nota ya activa no causa error.
  */
 export async function restoreNote(
   noteId: string,
   userId: string,
 ): Promise<notesRepo.NoteRow> {
-  // Verificar propiedad
-  await getNote(noteId, userId);
+  // Verificar propiedad y obtener estado actual
+  const note = await getNote(noteId, userId);
 
+  // Si la nota ya está activa (no archivada ni eliminada), es idempotente
+  if (note.archivedAt === null && note.deletedAt === null) {
+    return note; // Ya está en estado activo
+  }
+
+  // El repositorio limpia ambos campos para volver al estado activo
   return await notesRepo.restore(noteId, userId);
 }
 
@@ -125,8 +192,16 @@ export async function setNoteTags(
   // Verificar propiedad de la nota
   await getNote(noteId, userId);
 
-  // TODO: Verificar que todas las etiquetas pertenecen al usuario (Req 3.5)
-  // Se implementará cuando exista el repositorio de tags
+  // Verificar que todas las etiquetas pertenecen al usuario (Req 3.5)
+  // Importar dinámicamente para evitar dependencias circulares
+  const tagsRepo = await import('../tags/tags.repository.js');
+  
+  for (const tagId of tagIds) {
+    const belongsToUser = await tagsRepo.tagBelongsToUser(tagId, userId);
+    if (!belongsToUser) {
+      throw new NoteForbiddenError();
+    }
+  }
 
   return await notesRepo.setNoteTags(noteId, userId, tagIds);
 }

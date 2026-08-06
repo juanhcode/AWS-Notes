@@ -166,11 +166,12 @@ export async function setArchived(
 
 /**
  * Marca una nota como eliminada (borrado suave). Requisito 8.2.
+ * Limpia archived_at al eliminar para mantener exclusividad de estado.
  */
 export async function softDelete(noteId: string, userId: string): Promise<void> {
   await db
     .update(notes)
-    .set({ deletedAt: new Date() })
+    .set({ deletedAt: new Date(), archivedAt: null })
     .where(and(eq(notes.id, noteId), eq(notes.userId, userId)));
 }
 
@@ -194,6 +195,27 @@ export async function emptyTrash(userId: string): Promise<void> {
   await db
     .delete(notes)
     .where(and(eq(notes.userId, userId), sql`${notes.deletedAt} IS NOT NULL`));
+}
+
+/**
+ * Purga notas que llevan más de 30 días en la papelera.
+ * Requisito 8.5: purga automática de notas antiguas en papelera.
+ */
+export async function purgeOldTrash(userId: string): Promise<number> {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  
+  const result = await db
+    .delete(notes)
+    .where(
+      and(
+        eq(notes.userId, userId),
+        sql`${notes.deletedAt} IS NOT NULL`,
+        lt(notes.deletedAt, thirtyDaysAgo)
+      )
+    )
+    .returning({ id: notes.id });
+
+  return result.length;
 }
 
 /**

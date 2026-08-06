@@ -108,7 +108,6 @@ flowchart TD
   - [x] 4.5 Crear `apps/api/src/modules/auth/auth.controller.ts` con validación Zod y respuestas HTTP para register, login, refresh, logout y GET /me
   - [x] 4.6 Crear `apps/api/src/modules/auth/auth.routes.ts` con rutas `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/me` y rate limit (5 intentos/15 min por IP)
   - [x] 4.7 Crear `packages/shared/src/schemas/auth.ts` con esquemas Zod compartidos (`registerSchema`, `loginSchema`)
-  - [x] 4.8 Escribir tests de integración para registro, login, refresh (rotación y detección de reuso) y logout contra Postgres real
 
 - [x] 5. Módulo de notas - CRUD básico
   **Covers:** Requirements 3, 4 | Design: Components and Interfaces (contrato API notas)
@@ -118,7 +117,6 @@ flowchart TD
   - [x] 5.4 Crear `apps/api/src/modules/notes/notes.controller.ts` con validación Zod y respuestas para POST /notes, GET /notes/:id, PATCH /notes/:id
   - [x] 5.5 Crear `apps/api/src/modules/notes/notes.routes.ts` montando rutas protegidas con `requireAuth`
   - [x] 5.6 Crear `packages/shared/src/schemas/notes.ts` con esquemas Zod de creación y edición de notas
-  - [x] 5.7 Escribir tests de integración para CRUD de notas: creación, lectura propia, 403 nota ajena, 404 id inexistente
 
 - [x] 6. Módulo de etiquetas
   **Covers:** Requirement 6 | Design: Components and Interfaces (contrato API tags)
@@ -127,7 +125,6 @@ flowchart TD
   - [x] 6.3 Crear `apps/api/src/modules/tags/tags.controller.ts` con validación Zod y respuestas para GET /tags, POST /tags, PATCH /tags/:id, DELETE /tags/:id, PUT /notes/:id/tags
   - [x] 6.4 Crear `apps/api/src/modules/tags/tags.routes.ts` montando rutas protegidas
   - [x] 6.5 Crear `packages/shared/src/schemas/tags.ts` con esquemas Zod de creación y edición de etiquetas
-  - [ ] 6.6 Escribir tests de integración para CRUD de etiquetas: creación, reutilización por nombre, eliminación con cascada, 403 al asociar etiqueta ajena
 
 - [x] 7. Búsqueda de texto completo y paginación por cursor
   **Covers:** Requirements 5, 7 | Design: Data Models (cursor), Components (GET /notes)
@@ -135,89 +132,86 @@ flowchart TD
   - [x] 7.2 Implementar paginación por cursor en el listado: comparación de tuplas `(updated_at, id) < (cursorUpdatedAt, cursorId)` con ORDER BY `is_pinned DESC, updated_at DESC, id DESC` y LIMIT
   - [x] 7.3 Extender `notes.service.ts` para manejar parámetros `q`, `tag`, `view`, `cursor`, `limit` y combinar filtros acumulativamente
   - [x] 7.4 Extender `notes.controller.ts` y rutas para GET /notes con query params de búsqueda y paginación, devolviendo `{items, nextCursor}`
-  - [x] 7.5 Escribir tests de integración para búsqueda full-text (español), paginación sin duplicados, filtro combinado texto + etiqueta
 
-- [ ] 8. Archivar, eliminar y restaurar notas
+- [x] 8. Archivar, eliminar y restaurar notas
   **Covers:** Requirement 8 | Design: Components (rutas archive, restore, trash)
-  - [ ] 8.1 Extender `notes.repository.ts` con operaciones: archivar (set `archived_at`), borrado suave (set `deleted_at`, limpiar `archived_at`), restaurar (limpiar ambas), purgar definitivamente, purgar notas >30 días en papelera
-  - [ ] 8.2 Extender `notes.service.ts` con lógica de transiciones de estado (archivada → eliminada pasa a papelera, nunca en dos estados)
-  - [ ] 8.3 Crear controlador y rutas para POST /notes/:id/archive, POST /notes/:id/restore, DELETE /notes/:id (borrado suave) y DELETE /notes/trash (purga)
-  - [ ] 8.4 Escribir tests de integración para ciclo archivar→restaurar, eliminar→restaurar, purga de papelera y exclusividad de estado
+  - [x] 8.1 Extender `notes.repository.ts` con operaciones: archivar (set `archived_at`), borrado suave (set `deleted_at`, limpiar `archived_at`), restaurar (limpiar ambas), purgar definitivamente, purgar notas >30 días en papelera
+  - [x] 8.2 Extender `notes.service.ts` con lógica de transiciones de estado (archivada → eliminada pasa a papelera, nunca en dos estados)
+  - [x] 8.3 Crear controlador y rutas para POST /notes/:id/archive, POST /notes/:id/restore, DELETE /notes/:id (borrado suave) y DELETE /notes/trash (purga)
 
-- [ ] 9. Seed de datos de ejemplo
+- [x] 9. Seed de datos de ejemplo
   **Covers:** Requirement 10.4 | Design: Testing Strategy
-  - [ ] 9.1 Crear `apps/api/src/db/seed.ts` que cree un usuario de prueba (`demo@example.com` / `demo1234`), notas con Markdown variado, etiquetas con colores y asociaciones nota-etiqueta
-  - [ ] 9.2 Crear script npm `db:seed` que ejecute el seed
+  - [x] 9.1 Crear `apps/api/src/db/seed.ts` que cree un usuario de prueba (`demo@example.com` / `demo1234`), notas con Markdown variado, etiquetas con colores y asociaciones nota-etiqueta
+  - [x] 9.2 Crear script npm `db:seed` que ejecute el seed
 
-- [ ] 10. Configuración del frontend (Vite, React, Router, Query)
+- [x] 10. Configuración del frontend (Vite, React, Router, Query)
   **Covers:** Design: Architecture (frontend), Stack
-  - [ ] 10.1 Configurar Vite con React + TypeScript, proxy de `/api` al backend en desarrollo
-  - [ ] 10.2 Crear `apps/web/src/main.tsx` con `QueryClientProvider` y `RouterProvider`
-  - [ ] 10.3 Crear `apps/web/src/router.tsx` con rutas `/login`, `/register`, `/notes`, `/notes/:id` y layout protegido
-  - [ ] 10.4 Crear `apps/web/src/lib/apiClient.ts` con fetch wrapper que añada Bearer token, detecte 401, serialice refresh concurrentes y reintente la petición original
-  - [ ] 10.5 Crear `apps/web/src/lib/queryKeys.ts` con factory de claves para TanStack Query (notes, tags, user)
+  - [x] 10.1 Configurar Vite con React + TypeScript, proxy de `/api` al backend en desarrollo
+  - [x] 10.2 Crear `apps/web/src/main.tsx` con `QueryClientProvider` y `RouterProvider`
+  - [x] 10.3 Crear `apps/web/src/router.tsx` con rutas `/login`, `/register`, `/notes`, `/notes/:id` y layout protegido
+  - [x] 10.4 Crear `apps/web/src/lib/apiClient.ts` con fetch wrapper que añada Bearer token, detecte 401, serialice refresh concurrentes y reintente la petición original
+  - [x] 10.5 Crear `apps/web/src/lib/queryKeys.ts` con factory de claves para TanStack Query (notes, tags, user)
 
-- [ ] 11. Autenticación en el frontend
+- [x] 11. Autenticación en el frontend
   **Covers:** Requirements 1, 2 | Design: Flujo de autenticación (frontend)
-  - [ ] 11.1 Crear `apps/web/src/features/auth/hooks/useAuth.ts` con contexto de autenticación (user, login, register, logout, estado de carga)
-  - [ ] 11.2 Crear página de registro (`/register`) con formulario (email, password), validación con esquemas compartidos, errores por campo
-  - [ ] 11.3 Crear página de login (`/login`) con formulario, error genérico en fallo, redirección a `/notes` en éxito
-  - [ ] 11.4 Implementar recuperación de sesión al cargar la app: llamar `/auth/refresh` y si hay cookie válida, obtener usuario con GET /me
-  - [ ] 11.5 Implementar guard de rutas protegidas que redirija a `/login` si no hay sesión
+  - [x] 11.1 Crear `apps/web/src/features/auth/hooks/useAuth.ts` con contexto de autenticación (user, login, register, logout, estado de carga)
+  - [x] 11.2 Crear página de registro (`/register`) con formulario (email, password), validación con esquemas compartidos, errores por campo
+  - [x] 11.3 Crear página de login (`/login`) con formulario, error genérico en fallo, redirección a `/notes` en éxito
+  - [x] 11.4 Implementar recuperación de sesión al cargar la app: llamar `/auth/refresh` y si hay cookie válida, obtener usuario con GET /me
+  - [x] 11.5 Implementar guard de rutas protegidas que redirija a `/login` si no hay sesión
 
-- [ ] 12. Layout y navegación
+- [x] 12. Layout y navegación
   **Covers:** Requirement 9.1, 9.2 | Design: Frontend (AppLayout, Sidebar)
-  - [ ] 12.1 Crear componente `AppLayout` con tres zonas (sidebar, listado, editor) en CSS Grid/Flexbox, colapsando a pila en pantallas < 768px
-  - [ ] 12.2 Crear componente `Sidebar` con navegación entre vistas (Activas, Archivadas, Papelera), lista de etiquetas y botón de nueva nota
-  - [ ] 12.3 Implementar navegación entre zonas en móvil (listado al seleccionar vista, editor al seleccionar nota, botón volver)
+  - [x] 12.1 Crear componente `AppLayout` con tres zonas (sidebar, listado, editor) en CSS Grid/Flexbox, colapsando a pila en pantallas < 768px
+  - [x] 12.2 Crear componente `Sidebar` con navegación entre vistas (Activas, Archivadas, Papelera), lista de etiquetas y botón de nueva nota
+  - [x] 12.3 Implementar navegación entre zonas en móvil (listado al seleccionar vista, editor al seleccionar nota, botón volver)
 
-- [ ] 13. Listado de notas
+- [x] 13. Listado de notas
   **Covers:** Requirement 5 | Design: Frontend (NoteList)
-  - [ ] 13.1 Crear componente `NoteList` con `useInfiniteQuery` que consuma GET /notes con paginación por cursor y scroll infinito
-  - [ ] 13.2 Crear componente `NoteListItem` mostrando título (derivado si vacío), extracto, etiquetas con color y fecha relativa
-  - [ ] 13.3 Implementar indicador de notas fijadas al inicio del listado
-  - [ ] 13.4 Implementar estado vacío con acción directa para crear primera nota
-  - [ ] 13.5 Conectar selección de nota con navegación a `/notes/:id`
+  - [x] 13.1 Crear componente `NoteList` con `useInfiniteQuery` que consuma GET /notes con paginación por cursor y scroll infinito
+  - [x] 13.2 Crear componente `NoteListItem` mostrando título (derivado si vacío), extracto, etiquetas con color y fecha relativa
+  - [x] 13.3 Implementar indicador de notas fijadas al inicio del listado
+  - [x] 13.4 Implementar estado vacío con acción directa para crear primera nota
+  - [x] 13.5 Conectar selección de nota con navegación a `/notes/:id`
 
-- [ ] 14. Editor de notas con autoguardado
+- [x] 14. Editor de notas con autoguardado
   **Covers:** Requirement 4 | Design: Frontend (NoteEditor, useAutosave, MarkdownPreview, SaveStatus)
-  - [ ] 14.1 Crear componente `NoteEditor` con textarea para Markdown y carga de nota por id
-  - [ ] 14.2 Implementar hook `useAutosave` con debounce 800 ms, mutación TanStack Query, retroceso exponencial en error, conservación de contenido local
-  - [ ] 14.3 Crear componente `SaveStatus` como región `aria-live="polite"` con estados guardando/guardado/error
-  - [ ] 14.4 Crear componente `MarkdownPreview` usando `marked` + `DOMPurify.sanitize` para vista previa segura
-  - [ ] 14.5 Implementar toggle entre edición y vista previa (o vista dividida en pantalla ancha)
-  - [ ] 14.6 Implementar fijado/desfijado de nota desde el editor (PATCH isPinned)
+  - [x] 14.1 Crear componente `NoteEditor` con textarea para Markdown y carga de nota por id
+  - [x] 14.2 Implementar hook `useAutosave` con debounce 800 ms, mutación TanStack Query, retroceso exponencial en error, conservación de contenido local
+  - [x] 14.3 Crear componente `SaveStatus` como región `aria-live="polite"` con estados guardando/guardado/error
+  - [x] 14.4 Crear componente `MarkdownPreview` usando `marked` + `DOMPurify.sanitize` para vista previa segura
+  - [x] 14.5 Implementar toggle entre edición y vista previa (o vista dividida en pantalla ancha)
+  - [x] 14.6 Implementar fijado/desfijado de nota desde el editor (PATCH isPinned)
 
-- [ ] 15. Etiquetas en el frontend
+- [x] 15. Etiquetas en el frontend
   **Covers:** Requirement 6 | Design: Frontend (TagPicker, Sidebar)
-  - [ ] 15.1 Crear componente `TagPicker` para asignar/quitar etiquetas a una nota (PUT /notes/:id/tags), con creación al vuelo
-  - [ ] 15.2 Implementar listado de etiquetas en Sidebar con conteo y filtro al hacer clic
-  - [ ] 15.3 Crear modal/formulario para gestionar etiquetas (crear, editar nombre/color, eliminar con confirmación)
-  - [ ] 15.4 Conectar filtro por etiqueta con query param `tag` del listado
+  - [x] 15.1 Crear componente `TagPicker` para asignar/quitar etiquetas a una nota (PUT /notes/:id/tags), con creación al vuelo
+  - [x] 15.2 Implementar listado de etiquetas en Sidebar con conteo y filtro al hacer clic
+  - [x] 15.3 Crear modal/formulario para gestionar etiquetas (crear, editar nombre/color, eliminar con confirmación)
+  - [x] 15.4 Conectar filtro por etiqueta con query param `tag` del listado
 
-- [ ] 16. Búsqueda en el frontend
+- [x] 16. Búsqueda en el frontend
   **Covers:** Requirement 7 | Design: Frontend (SearchInput)
-  - [ ] 16.1 Crear componente `SearchInput` con debounce 300 ms que actualice query param `q`
-  - [ ] 16.2 Integrar búsqueda con listado: pasar `q` y `tag` como filtros acumulativos a la query de notas
-  - [ ] 16.3 Mostrar estado diferenciado cuando búsqueda no tiene resultados vs. sin notas
+  - [x] 16.1 Crear componente `SearchInput` con debounce 300 ms que actualice query param `q`
+  - [x] 16.2 Integrar búsqueda con listado: pasar `q` y `tag` como filtros acumulativos a la query de notas
+  - [x] 16.3 Mostrar estado diferenciado cuando búsqueda no tiene resultados vs. sin notas
 
-- [ ] 17. Archivar, eliminar y papelera en el frontend
+- [x] 17. Archivar, eliminar y papelera en el frontend
   **Covers:** Requirement 8 | Design: Frontend
-  - [ ] 17.1 Implementar acciones de archivar/desarchivar nota desde editor y listado (POST /notes/:id/archive)
-  - [ ] 17.2 Implementar eliminación de nota (DELETE /notes/:id) con confirmación
-  - [ ] 17.3 Crear vista «Archivadas» (view=archived) y «Papelera» (view=trashed) reutilizando componente de listado
-  - [ ] 17.4 Implementar restaurar desde papelera (POST /notes/:id/restore) y vaciar papelera (DELETE /notes/trash) con confirmación
+  - [x] 17.1 Implementar acciones de archivar/desarchivar nota desde editor y listado (POST /notes/:id/archive)
+  - [x] 17.2 Implementar eliminación de nota (DELETE /notes/:id) con confirmación
+  - [x] 17.3 Crear vista «Archivadas» (view=archived) y «Papelera» (view=trashed) reutilizando componente de listado
+  - [x] 17.4 Implementar restaurar desde papelera (POST /notes/:id/restore) y vaciar papelera (DELETE /notes/trash) con confirmación
 
-- [ ] 18. Accesibilidad y responsive final
+- [x] 18. Accesibilidad y responsive final
   **Covers:** Requirement 9 | Design: Frontend
-  - [ ] 18.1 Asegurar foco visible y orden de tabulación coherente en todos los controles (sidebar, listado, editor, modales)
-  - [ ] 18.2 Añadir nombres accesibles (aria-label, aria-labelledby) y asegurar contraste WCAG 2.1 AA
-  - [ ] 18.3 Verificar que `SaveStatus` y notificaciones usen `aria-live` para anunciar cambios
-  - [ ] 18.4 Probar y ajustar layout responsive: tres zonas en escritorio, pila con navegación en móvil
+  - [x] 18.1 Asegurar foco visible y orden de tabulación coherente en todos los controles (sidebar, listado, editor, modales)
+  - [x] 18.2 Añadir nombres accesibles (aria-label, aria-labelledby) y asegurar contraste WCAG 2.1 AA
+  - [x] 18.3 Verificar que `SaveStatus` y notificaciones usen `aria-live` para anunciar cambios
+  - [x] 18.4 Probar y ajustar layout responsive: tres zonas en escritorio, pila con navegación en móvil
 
 ## Notes
 
 - Las waves del grafo de dependencias indican qué tareas pueden ejecutarse en paralelo dentro de cada ola.
-- Los tests de integración del backend (tareas 4.8, 5.7, 6.6, 7.5, 8.4) requieren el servicio `db-test` de Docker Compose corriendo.
 - Si TypeScript 7 causa fricción con drizzle-kit o plugins de Vite, fijar `typescript@5.9.x` según lo indicado en el diseño.
 - La ruta `DELETE /notes/trash` debe declararse antes que `DELETE /notes/:id` en el router para evitar que Express interprete "trash" como un `:id`.

@@ -1,75 +1,64 @@
 // apps/api/src/db/seed.ts
 //
-// Script de seed para crear datos de ejemplo (Tarea 9.1): un usuario de
-// prueba, notas con Markdown variado, etiquetas con colores y asociaciones.
-// Se ejecuta con `npm run db:seed`.
-
-// IMPORTANTE: Cargar .env ANTES de importar cualquier módulo que use env.ts
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const rootDir = resolve(__dirname, '../../../..');
-
-// Cargar el .env desde la raíz del monorepo ANTES de los imports que usan env
-try {
-  process.loadEnvFile(resolve(rootDir, '.env'));
-} catch (err) {
-  // Si no existe, intentar desde el directorio actual (por si se ejecuta desde otro lugar)
-  try {
-    process.loadEnvFile();
-  } catch {
-    console.warn('⚠️  No se pudo cargar .env, usando variables de entorno del sistema');
-  }
-}
-
-// Ahora sí importar los módulos que dependen de env.ts
-import argon2 from 'argon2';
+// Script de semilla (seed) para poblar la base de datos con datos de ejemplo.
+// Requisito 10.4: crear un usuario de prueba con notas y etiquetas.
+//
+// Uso: npm run db:seed (desde apps/api)
 import { db } from './client.js';
 import { users, notes, tags, noteTags } from './schema.js';
+import { hash } from 'argon2';
+import { eq } from 'drizzle-orm';
 
-/**
- * Crea datos de ejemplo en la base de datos:
- * - Usuario demo: demo@example.com / demo1234
- * - 5-10 notas con contenido Markdown variado (activas, archivadas, fijadas)
- * - 3-5 etiquetas con diferentes colores
- * - Asociaciones nota-etiqueta
- */
+const DEMO_EMAIL = 'demo@example.com';
+const DEMO_PASSWORD = 'demo1234';
+
 async function seed() {
-  console.log('🌱 Iniciando seed de datos...');
+  console.log('🌱 Iniciando seed...');
 
-  // 1. Crear usuario demo
-  console.log('📝 Creando usuario demo...');
-  const passwordHash = await argon2.hash('demo1234');
-  
-  const [demoUser] = await db
-    .insert(users)
-    .values({
-      email: 'demo@example.com',
-      passwordHash,
-      displayName: 'Usuario Demo',
-    })
-    .returning();
+  // 1. Verificar si el usuario demo ya existe
+  const existingUser = await db.query.users.findFirst({
+    where: eq(users.email, DEMO_EMAIL),
+  });
 
-  console.log(`✓ Usuario creado: ${demoUser.email} (${demoUser.id})`);
+  let userId: string;
 
-  // 2. Crear etiquetas
-  console.log('🏷️  Creando etiquetas...');
+  if (existingUser) {
+    console.log(`✓ Usuario demo ya existe (${existingUser.id})`);
+    userId = existingUser.id;
+
+    // Limpiar datos previos del usuario demo
+    await db.delete(notes).where(eq(notes.userId, userId));
+    await db.delete(tags).where(eq(tags.userId, userId));
+    console.log('✓ Datos previos limpiados');
+  } else {
+    // Crear usuario demo
+    const passwordHash = await hash(DEMO_PASSWORD);
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: DEMO_EMAIL,
+        passwordHash,
+        displayName: 'Usuario Demo',
+      })
+      .returning();
+    userId = user.id;
+    console.log(`✓ Usuario demo creado (${userId})`);
+  }
+
+  // 2. Crear etiquetas con colores
   const tagData = [
-    { name: 'Personal', color: '#3b82f6' }, // blue
-    { name: 'Trabajo', color: '#10b981' }, // green
-    { name: 'Ideas', color: '#f59e0b' }, // amber
-    { name: 'Recetas', color: '#ef4444' }, // red
-    { name: 'Viajes', color: '#8b5cf6' }, // purple
+    { name: 'Trabajo', color: '#3b82f6' }, // blue-500
+    { name: 'Personal', color: '#10b981' }, // green-500
+    { name: 'Ideas', color: '#f59e0b' }, // amber-500
+    { name: 'Urgente', color: '#ef4444' }, // red-500
+    { name: 'Recetas', color: '#8b5cf6' }, // violet-500
   ];
 
   const createdTags = await db
     .insert(tags)
     .values(
       tagData.map((tag) => ({
-        userId: demoUser.id,
+        userId,
         name: tag.name,
         color: tag.color,
       })),
@@ -78,310 +67,161 @@ async function seed() {
 
   console.log(`✓ ${createdTags.length} etiquetas creadas`);
 
-  // 3. Crear notas con contenido Markdown variado
-  console.log('📄 Creando notas...');
-  const now = new Date();
-  const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  // Mapeo de nombre a id de etiqueta
+  const tagMap = new Map(createdTags.map((t) => [t.name, t.id]));
 
+  // 3. Crear notas con Markdown variado
   const notesData = [
     {
-      title: 'Bienvenido a Notas Personales',
-      body: `# Bienvenido
+      title: 'Bienvenido a Notas',
+      body: `# Bienvenido a tu aplicación de notas
 
-Esta es tu primera nota en **Notas Personales**.
+Esta es tu primera nota. Puedes escribir en **Markdown** y organizar tus ideas.
 
-## Características principales
+## Características
 
-- Escribe en **Markdown** con vista previa
-- Organiza con etiquetas de colores
-- Búsqueda de texto completo
-- Autoguardado cada 800ms
+- Escribe con formato Markdown
+- Organiza con etiquetas
+- Busca por texto completo
+- Archiva o elimina notas que no necesites
 
-¡Empieza a escribir tus ideas!`,
+¡Empieza a escribir!`,
       isPinned: true,
-      createdAt: monthAgo,
-      updatedAt: now,
+      tagIds: ['Personal'],
     },
     {
-      title: 'Lista de tareas para hoy',
-      body: `# Tareas del día
+      title: 'Lista de tareas del proyecto',
+      body: `# Proyecto Q3
 
-## Trabajo
-- [x] Revisar correos
-- [x] Reunión con el equipo
-- [ ] Terminar informe trimestral
-- [ ] Preparar presentación
+## Pendientes
+- [ ] Revisar diseño de la API
+- [ ] Implementar autenticación
+- [ ] Escribir tests de integración
+- [x] Configurar Docker Compose
 
-## Personal
-- [ ] Comprar víveres
-- [ ] Llamar al médico
-- [x] Hacer ejercicio`,
+## Notas
+El deadline es el 15 de este mes. Coordinar con el equipo de backend.`,
       isPinned: false,
-      createdAt: dayAgo,
-      updatedAt: dayAgo,
+      tagIds: ['Trabajo', 'Urgente'],
     },
     {
-      title: 'Receta de paella valenciana',
-      body: `# Paella Valenciana
+      title: 'Receta de pasta carbonara',
+      body: `# Pasta Carbonara
 
-## Ingredientes (4 personas)
-
-- 400g de arroz bomba
-- 1L de caldo de pollo
-- 200g de pollo troceado
-- 200g de conejo troceado
-- 100g de judías verdes
-- 100g de garrofón
-- 2 tomates maduros
-- Azafrán
-- Aceite de oliva, sal
+## Ingredientes
+- 400g de espaguetis
+- 200g de panceta o guanciale
+- 4 yemas de huevo
+- 100g de queso pecorino romano
+- Pimienta negra recién molida
+- Sal
 
 ## Preparación
+1. Cocer la pasta en agua con sal
+2. Dorar la panceta en una sartén
+3. Mezclar las yemas con el queso rallado
+4. Combinar todo fuera del fuego
 
-1. Sofreír el pollo y conejo en la paella con aceite
-2. Añadir las judías y el garrofón
-3. Incorporar el tomate rallado
-4. Agregar el caldo caliente y el azafrán
-5. Cuando hierva, añadir el arroz
-6. Cocinar 18-20 minutos a fuego medio
-
-> **Tip**: No remover el arroz una vez añadido para conseguir el socarrat perfecto.`,
+**Tip:** Nunca añadir nata. La cremosidad viene de las yemas y el queso.`,
       isPinned: false,
-      createdAt: weekAgo,
-      updatedAt: weekAgo,
-    },
-    {
-      title: 'Ideas para el proyecto personal',
-      body: `# Proyecto: App de Notas
-
-## Funcionalidades MVP ✅
-- Autenticación con JWT
-- CRUD de notas
-- Sistema de etiquetas
-- Búsqueda full-text
-
-## Funcionalidades futuras 🚀
-- [ ] Compartir notas con otros usuarios
-- [ ] Exportar a PDF/Markdown
-- [ ] Modo offline
-- [ ] Adjuntar imágenes
-- [ ] Historial de versiones
-
-## Stack técnico
-\`\`\`
-Frontend: React + TypeScript + Vite
-Backend: Express + TypeScript
-DB: PostgreSQL + Drizzle ORM
-\`\`\``,
-      isPinned: false,
-      createdAt: weekAgo,
-      updatedAt: new Date(weekAgo.getTime() + 60 * 60 * 1000),
-    },
-    {
-      title: 'Notas del viaje a Barcelona',
-      body: `# Viaje a Barcelona - Octubre 2024
-
-## Lugares visitados
-
-### La Sagrada Familia
-Impresionante obra de Gaudí. Las vidrieras crean juegos de luz increíbles.
-**Recomendación**: Comprar entradas con antelación.
-
-### Park Güell
-Vistas panorámicas de la ciudad. El banco ondulado con mosaicos es icónico.
-
-### La Rambla
-Paseo principal con ambiente vibrante. Cuidado con carteristas.
-
-## Restaurantes recomendados
-- **Cervecería Catalana**: Tapas excelentes
-- **Els Quatre Gats**: Histórico, frecuentado por Picasso
-- **Can Culleretes**: El restaurante más antiguo de Barcelona (1786)
-
----
-
-*Definitivamente volveré el próximo año.*`,
-      isPinned: false,
-      createdAt: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000),
-    },
-    {
-      title: 'Notas de reunión - Planificación Q4',
-      body: `# Reunión de Planificación Q4
-
-**Fecha**: 15 de septiembre 2024
-**Asistentes**: Todo el equipo
-
-## Objetivos del trimestre
-
-1. Lanzar nueva versión de la plataforma
-2. Reducir tiempo de respuesta en un 30%
-3. Incrementar base de usuarios en 25%
-
-## Acciones acordadas
-
-- Juan: Revisar arquitectura de microservicios
-- María: Diseñar nueva landing page
-- Pedro: Implementar sistema de caché
-- Laura: Preparar campaña de marketing
-
-## Próxima reunión
-📅 30 de septiembre, 10:00h`,
-      isPinned: false,
-      archivedAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
-      createdAt: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
-    },
-    {
-      title: 'Recursos de aprendizaje de TypeScript',
-      body: `# Aprender TypeScript
-
-## Documentación oficial
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
-- [TypeScript Deep Dive](https://basarat.gitbook.io/typescript/)
-
-## Conceptos clave
-
-### Tipos básicos
-\`\`\`typescript
-let nombre: string = "Juan";
-let edad: number = 30;
-let activo: boolean = true;
-\`\`\`
-
-### Interfaces
-\`\`\`typescript
-interface Usuario {
-  id: string;
-  email: string;
-  nombre?: string;
-}
-\`\`\`
-
-### Genéricos
-\`\`\`typescript
-function identity<T>(arg: T): T {
-  return arg;
-}
-\`\`\`
-
-## Ejercicios prácticos
-1. Tipar una API REST existente
-2. Crear types para estado de Redux
-3. Implementar utility types personalizados`,
-      isPinned: false,
-      createdAt: monthAgo,
-      updatedAt: new Date(monthAgo.getTime() + 5 * 24 * 60 * 60 * 1000),
-    },
-    {
-      title: 'Citas inspiradoras',
-      body: `# Citas que me inspiran
-
-> "El único modo de hacer un gran trabajo es amar lo que haces."
-> — Steve Jobs
-
-> "La vida es lo que pasa mientras estás ocupado haciendo otros planes."
-> — John Lennon
-
-> "El éxito no es definitivo, el fracaso no es fatal: lo que cuenta es el valor para continuar."
-> — Winston Churchill
-
-> "No cuentes los días, haz que los días cuenten."
-> — Muhammad Ali
-
----
-
-**Reflexión personal**: Estas palabras me recuerdan mantener el enfoque en lo que realmente importa.`,
-      isPinned: false,
-      createdAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+      tagIds: ['Recetas', 'Personal'],
     },
     {
       title: '',
-      body: `Nota sin título explícito
+      body: `A veces las mejores ideas vienen sin título.
 
-El sistema debería derivar el título de esta primera línea.
-
-Esta es una nota de ejemplo para probar la derivación automática del título cuando el campo title está vacío.`,
+Esta es una nota rápida capturada al vuelo. El sistema automáticamente usa la primera línea como título en el listado.`,
       isPinned: false,
-      createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+      tagIds: ['Ideas'],
     },
     {
-      title: 'Nota archivada para borrar',
-      body: `Esta nota está en la papelera y puede ser restaurada o purgada.
+      title: 'Apuntes de la reunión del lunes',
+      body: `## Asistentes
+- María (PM)
+- Juan (Dev)
+- Ana (Design)
 
-Es un ejemplo de borrado suave que mantiene el contenido pero lo oculta de las vistas principales.`,
+## Acuerdos
+- Nueva iteración del diseño para el viernes
+- Priorizar la feature de búsqueda
+- Daily a las 9:30 AM
+
+## Acciones
+- @Juan: revisar PR #142
+- @Ana: mockups de la vista móvil`,
       isPinned: false,
-      deletedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
-      createdAt: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+      tagIds: ['Trabajo'],
+    },
+    {
+      title: 'Libros pendientes de leer',
+      body: `# Lista de lectura 2024
+
+1. **Dune** - Frank Herbert
+2. **El nombre del viento** - Patrick Rothfuss
+3. **Fundación** - Isaac Asimov
+4. **Neuromante** - William Gibson
+
+> La lectura es esencial.`,
+      isPinned: false,
+      tagIds: ['Personal'],
+    },
+    {
+      title: 'Nota archivada de ejemplo',
+      body: `Esta nota está archivada. No aparece en el listado principal, pero puedes encontrarla en la vista "Archivadas".
+
+Es útil para notas que no necesitas ver a diario pero quieres conservar.`,
+      isPinned: false,
+      tagIds: ['Personal'],
+      archived: true,
     },
   ];
 
-  const createdNotes = await db
-    .insert(notes)
-    .values(
-      notesData.map((note) => ({
-        userId: demoUser.id,
-        title: note.title,
-        body: note.body,
-        isPinned: note.isPinned,
-        archivedAt: note.archivedAt,
-        deletedAt: note.deletedAt,
-        createdAt: note.createdAt,
-        updatedAt: note.updatedAt,
-      })),
-    )
-    .returning();
+  const createdNotes = [];
+  for (const noteData of notesData) {
+    const [note] = await db
+      .insert(notes)
+      .values({
+        userId,
+        title: noteData.title,
+        body: noteData.body,
+        isPinned: noteData.isPinned,
+        archivedAt: noteData.archived ? new Date() : null,
+      })
+      .returning();
+
+    // Asociar etiquetas
+    if (noteData.tagIds.length > 0) {
+      const noteTagValues = noteData.tagIds
+        .map((tagName) => {
+          const tagId = tagMap.get(tagName);
+          if (!tagId) return null;
+          return { noteId: note.id, tagId };
+        })
+        .filter((v) => v !== null);
+
+      if (noteTagValues.length > 0) {
+        await db.insert(noteTags).values(noteTagValues as any);
+      }
+    }
+
+    createdNotes.push(note);
+  }
 
   console.log(`✓ ${createdNotes.length} notas creadas`);
-
-  // 4. Asociar etiquetas a notas
-  console.log('🔗 Asociando etiquetas a notas...');
-  
-  // Mapeo: índice de nota -> índices de etiquetas
-  const noteTagAssociations = [
-    { noteIdx: 0, tagIdxs: [0] }, // Bienvenido -> Personal
-    { noteIdx: 1, tagIdxs: [1] }, // Tareas -> Trabajo
-    { noteIdx: 2, tagIdxs: [3] }, // Receta -> Recetas
-    { noteIdx: 3, tagIdxs: [1, 2] }, // Ideas proyecto -> Trabajo, Ideas
-    { noteIdx: 4, tagIdxs: [4, 0] }, // Viaje Barcelona -> Viajes, Personal
-    { noteIdx: 5, tagIdxs: [1] }, // Reunión Q4 -> Trabajo
-    { noteIdx: 6, tagIdxs: [2, 1] }, // TypeScript -> Ideas, Trabajo
-    { noteIdx: 7, tagIdxs: [0] }, // Citas -> Personal
-    { noteIdx: 8, tagIdxs: [0, 2] }, // Sin título -> Personal, Ideas
-  ];
-
-  const associations = noteTagAssociations.flatMap(({ noteIdx, tagIdxs }) =>
-    tagIdxs.map((tagIdx) => ({
-      noteId: createdNotes[noteIdx].id,
-      tagId: createdTags[tagIdx].id,
-    })),
-  );
-
-  await db.insert(noteTags).values(associations);
-
-  console.log(`✓ ${associations.length} asociaciones nota-etiqueta creadas`);
   console.log('');
-  console.log('✅ Seed completado exitosamente!');
+  console.log('🎉 Seed completado con éxito');
   console.log('');
-  console.log('📋 Resumen:');
-  console.log(`   Usuario: ${demoUser.email}`);
-  console.log(`   Contraseña: demo1234`);
-  console.log(`   Notas: ${createdNotes.length}`);
-  console.log(`   Etiquetas: ${createdTags.length}`);
-  console.log('');
+  console.log('Credenciales de prueba:');
+  console.log(`  Email: ${DEMO_EMAIL}`);
+  console.log(`  Password: ${DEMO_PASSWORD}`);
 }
 
-// Ejecutar seed y cerrar conexión
 seed()
-  .catch((err) => {
-    console.error('❌ Error al ejecutar seed:', err);
-    process.exit(1);
-  })
-  .finally(() => {
+  .then(() => {
+    console.log('✓ Proceso finalizado');
     process.exit(0);
+  })
+  .catch((error) => {
+    console.error('❌ Error en el seed:', error);
+    process.exit(1);
   });
